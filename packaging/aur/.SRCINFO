@@ -15,6 +15,6 @@ pkgbase = memreduct-linux
 	optdepends = polkit: GUI privilege elevation via pkexec
 	optdepends = libnotify: desktop notifications via notify-send
 	source = memreduct-linux-1.0.0.tar.gz::https://github.com/fgohako/memreduct-linux/archive/refs/tags/v1.0.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 9954ec5a3ca9bac98a11bc59ad23b03f2f03ab60a47abc66a8b7c52f9cca7912
 
 pkgname = memreduct-linux

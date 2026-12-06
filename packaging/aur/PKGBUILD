@@ -13,7 +13,7 @@ optdepends=(
     'libnotify: desktop notifications via notify-send'
 )
 source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('9954ec5a3ca9bac98a11bc59ad23b03f2f03ab60a47abc66a8b7c52f9cca7912')
 
 build() {
     cd "${srcdir}/${pkgname}-${pkgver}"
