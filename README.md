@@ -1,16 +1,14 @@
 # Mem Reduct for Linux
 
-A Linux memory monitor, cache cleaner, and working-set reclaimer with a PyQt6 GUI, Wayland/X11 system tray, CLI, and background daemon, modeled after Henry++'s Windows utility [Mem Reduct](https://github.com/henrypp/memreduct).
+Mem Reduct for Linux monitors system memory and clears kernel caches on Linux, modeled after Henry++'s Windows utility [Mem Reduct](https://github.com/henrypp/memreduct). It works with cgroups v2 on Wayland compositors (Hyprland, Sway, GNOME, KDE) and X11.
 
-Mem Reduct targets modern Linux kernels with cgroups v2 and desktop environments including Wayland (Hyprland, Sway, GNOME, KDE) and X11.
+## How it works
 
-## What it does
+The GUI and CLI read `/proc/meminfo` once per second to track physical RAM, page cache, buffers, reclaimable slab (`SReclaimable`), dirty pages, and swap usage. Triggering a clean flushes dirty buffers with `sync()`, drops selected kernel caches through `/proc/sys/vm/drop_caches`, compacts memory zones (`/proc/sys/vm/compact_memory`) when enabled, and reclaims cold process pages via `/sys/fs/cgroup/memory.reclaim` without killing running apps.
 
-The GUI and CLI poll `/proc/meminfo` once per second to track physical RAM, page cache, buffers, reclaimable slab (`SReclaimable`), dirty pages, and swap usage. When you trigger a clean, Mem Reduct flushes dirty buffers with `sync()`, drops selected kernel caches via `/proc/sys/vm/drop_caches`, optionally compacts memory zones (`/proc/sys/vm/compact_memory`), and reclaims cold process pages via `/sys/fs/cgroup/memory.reclaim` without killing running apps.
+The 376px PyQt6 window shows live RAM, cache, and swap usage with a stacked allocation bar, collapsible drawers for the top 5 processes by RSS and auto-clean rules, and a 64x64 `StatusNotifierItem` tray icon that turns amber at 70% usage and red at 90%.
 
-The PyQt6 window uses a 376px matte-charcoal telemetry ledger (`DESIGN.md`) with a proportional memory allocation strip showing active usage alongside reclaimable cache, collapsible drawers for the top 5 processes by RSS and auto-clean rules, and a dynamic 64x64 `StatusNotifierItem` tray icon that changes color at 70% and 90% usage.
-
-A standalone daemon mode (`memreduct daemon`) watches RAM usage against a percentage threshold with a cooldown guard, runs optional interval cleanups, and sends desktop notifications through `notify-send`.
+When run in daemon mode (`memreduct daemon`), it watches RAM usage against a percentage threshold with a cooldown timer, runs optional interval cleanups, and sends desktop notifications via `notify-send`.
 
 ## Installation
 
@@ -22,7 +20,7 @@ yay -S memreduct-linux
 paru -S memreduct-linux
 ```
 
-### Debian / Ubuntu (`.deb`)
+### Debian and Ubuntu (`.deb`)
 
 Download the latest `.deb` from [GitHub Releases](https://github.com/fgohako/memreduct-linux/releases):
 
@@ -30,7 +28,7 @@ Download the latest `.deb` from [GitHub Releases](https://github.com/fgohako/mem
 sudo apt install ./memreduct-linux_*.deb
 ```
 
-### Fedora / RHEL / openSUSE (`.rpm`)
+### Fedora and openSUSE (`.rpm`)
 
 Download the latest `.rpm` from [GitHub Releases](https://github.com/fgohako/memreduct-linux/releases):
 
@@ -49,7 +47,7 @@ chmod +x MemReduct-*-x86_64.AppImage
 
 ### From source
 
-Requires Python 3.10+ and PyQt6 (`python-pyqt6` / `python3-pyqt6`):
+Requires Python 3.10 or newer and PyQt6 (`python-pyqt6` on Arch, `python3-pyqt6` on Debian/Fedora):
 
 ```bash
 git clone https://github.com/fgohako/memreduct-linux.git
@@ -57,20 +55,20 @@ cd memreduct-linux
 ./install.sh
 ```
 
-## Quick start and CLI usage
+## Usage
 
 View current memory statistics:
 
 ```bash
 memreduct status
-# or simply
+# or
 memreduct
 ```
 
 Clean memory caches and working sets:
 
 ```bash
-# Clean all caches, cgroup working sets, and dirty buffers
+# Clean page cache, slab, cgroup working sets, and dirty buffers
 memreduct clean
 
 # Clean specific targets
@@ -78,7 +76,7 @@ memreduct clean --pagecache
 memreduct clean --slab
 memreduct clean --compact
 
-# Flush dirty buffers only (unprivileged)
+# Flush dirty buffers only (no root required)
 memreduct clean --sync-only
 ```
 
@@ -93,13 +91,13 @@ memreduct stop
 Run the background daemon:
 
 ```bash
-# Auto-clean when RAM reaches 85% or every 30 minutes
+# Clean when RAM reaches 85% or every 30 minutes
 memreduct daemon --threshold 85 --interval 30 --cooldown 30
 ```
 
 ## Privileged helper setup
 
-Dropping system caches and writing to `/sys/fs/cgroup/memory.reclaim` require root privileges. Packages (`.deb`, `.rpm`, and AUR) install `/usr/bin/memreduct-helper` and its Polkit policy automatically. For source installs, `bin/memreduct-helper` strictly validates arguments so only cache drop, cgroup reclaim, compaction, and KSM writes are allowed.
+Dropping system caches and writing to `/sys/fs/cgroup/memory.reclaim` require root privileges. The `.deb`, `.rpm`, and AUR packages install `/usr/bin/memreduct-helper` and its Polkit policy automatically. For source installs, `bin/memreduct-helper` checks arguments so only cache drops, cgroup reclaim, compaction, and KSM writes are allowed.
 
 Option A (Polkit policy):
 
@@ -117,13 +115,13 @@ echo "$USER ALL=(ALL) NOPASSWD: /usr/bin/memreduct-helper" | sudo tee /etc/sudoe
 
 ## Background service
 
-To monitor memory and auto-clean in the background at login:
+To monitor memory and auto-clean at login:
 
 ```bash
-# If installed via .deb / .rpm / AUR:
+# If installed via .deb, .rpm, or AUR:
 systemctl --user enable --now memreduct.service
 
-# Or if installed from source:
+# If installed from source:
 mkdir -p ~/.config/systemd/user/
 cp memreduct.service ~/.config/systemd/user/
 systemctl --user daemon-reload
@@ -132,7 +130,7 @@ systemctl --user enable --now memreduct.service
 
 ## Waybar integration
 
-Mem Reduct registers a standard `StatusNotifierItem` tray icon, so Waybar displays it when the `tray` module is enabled in `~/.config/waybar/config`:
+Mem Reduct registers a `StatusNotifierItem` tray icon, so Waybar displays it when the `tray` module is enabled in `~/.config/waybar/config`:
 
 ```json
 "modules-right": [
@@ -140,7 +138,7 @@ Mem Reduct registers a standard `StatusNotifierItem` tray icon, so Waybar displa
 ]
 ```
 
-## Windows NT vs Linux mechanisms
+## Windows NT and Linux mapping
 
 | Mem Reduct (Windows NT) | Windows kernel mechanism | Linux equivalent |
 | :--- | :--- | :--- |
