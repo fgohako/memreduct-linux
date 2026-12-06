@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Mem Reduct
+GenericName=Memory Cleaner
+Comment=Monitor system memory and reclaim kernel caches
+Exec=memreduct gui
+Icon=memreduct
+Terminal=false
+Type=Application
+Categories=System;Monitor;
+Keywords=memory;ram;cleaner;reduct;cache;
+StartupNotify=true
+StartupWMClass=memreduct

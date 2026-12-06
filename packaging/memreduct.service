@@ -1,0 +1,12 @@
+[Unit]
+Description=Mem Reduct Background Memory Monitor & Auto-cleaner
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/memreduct daemon --threshold 85 --cooldown 30
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

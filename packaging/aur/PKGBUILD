@@ -1,0 +1,44 @@
+# Maintainer: gohako <fgohako@gmail.com>
+pkgname=memreduct-linux
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Memory monitor, cache cleaner, and working-set reclaimer for Linux"
+arch=('any')
+url="https://github.com/fgohako/memreduct-linux"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-pyqt6')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel' 'librsvg')
+optdepends=(
+    'polkit: GUI privilege elevation via pkexec'
+    'libnotify: desktop notifications via notify-send'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    QT_QPA_PLATFORM=offscreen python3 tests/run_all.py
+}
+
+package() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    python -m installer --destdir="${pkgdir}" dist/*.whl
+
+    install -Dm755 bin/memreduct-helper "${pkgdir}/usr/bin/memreduct-helper"
+    install -Dm644 bin/org.arch.memreduct.policy "${pkgdir}/usr/share/polkit-1/actions/org.arch.memreduct.policy"
+    install -Dm644 packaging/memreduct.desktop "${pkgdir}/usr/share/applications/memreduct.desktop"
+    install -Dm644 packaging/memreduct.service "${pkgdir}/usr/lib/systemd/user/memreduct.service"
+    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+    install -Dm644 memreduct/assets/memreduct.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/memreduct.svg"
+
+    for sz in 16 24 32 48 64 128 256 512; do
+        install -d "${pkgdir}/usr/share/icons/hicolor/${sz}x${sz}/apps"
+        rsvg-convert -w "${sz}" -h "${sz}" memreduct/assets/memreduct.svg \
+            -o "${pkgdir}/usr/share/icons/hicolor/${sz}x${sz}/apps/memreduct.png"
+    done
+}

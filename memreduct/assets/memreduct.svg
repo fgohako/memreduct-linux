@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Notched hardware memory module silhouette -->
+  <path d="M 64 28 L 376 28 L 480 132 L 480 432 L 452 460 L 60 460 L 32 432 L 32 60 Z"
+        fill="#16181C" stroke="#363B44" stroke-width="14" stroke-linejoin="miter"/>
+
+  <!-- Upper memory band: full bloated width before reclamation -->
+  <rect x="88" y="96" width="212" height="68" rx="4" fill="#6F7785"/>
+  <rect x="316" y="96" width="108" height="68" rx="4" fill="#464C57"/>
+
+  <!-- Single bold downward compression mark (Vermilion) -->
+  <polygon points="222,190 290,190 290,236 334,236 256,296 178,236 222,236" fill="#E35D52"/>
+
+  <!-- Lower recessed capacity track + compact active footprint (Mineral Mint) -->
+  <rect x="88" y="320" width="336" height="84" rx="4" fill="#22262D"/>
+  <rect x="88" y="320" width="192" height="84" rx="4" fill="#2EBE83"/>
+
+  <!-- Three keyed bottom edge connector fingers seated cleanly against the rim -->
+  <rect x="108" y="464" width="76" height="28" rx="2" fill="#D4943A"/>
+  <rect x="218" y="464" width="76" height="28" rx="2" fill="#D4943A"/>
+  <rect x="328" y="464" width="76" height="28" rx="2" fill="#D4943A"/>
+</svg>

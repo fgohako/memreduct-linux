@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PYTHONPATH="/usr/share/memreduct-linux${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m memreduct.cli "$@"

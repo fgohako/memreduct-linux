@@ -1,0 +1,29 @@
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Build & distribution artifacts
+build/
+dist/
+*.egg-info/
+*.whl
+*.tar.gz
+
+# Distro & AppImage packaging outputs
+*.pkg.tar.*
+*.deb
+*.rpm
+*.AppImage
+AppDir/
+packaging/icons/
+packaging/aur/src/
+packaging/aur/pkg/
+packaging/aur/*.tar.gz
+packaging/aur/*.pkg.tar.*
+
+# Virtual environments & local state
+.venv/
+venv/
+.directory

@@ -1,0 +1,57 @@
+#!/bin/bash
+# Mem Reduct Privileged Helper for Arch Linux
+# Strictly validates arguments to prevent arbitrary execution.
+
+set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Error: memreduct-helper must be run as root." >&2
+    exit 1
+fi
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --drop-pagecache)
+            echo 1 > /proc/sys/vm/drop_caches
+            shift
+            ;;
+        --drop-slab)
+            echo 2 > /proc/sys/vm/drop_caches
+            shift
+            ;;
+        --drop-all)
+            echo 3 > /proc/sys/vm/drop_caches
+            shift
+            ;;
+        --reclaim-mb)
+            if [[ -n "${2:-}" ]] && [[ "$2" =~ ^[0-9]+$ ]]; then
+                reclaim_bytes=$(( $2 * 1024 * 1024 ))
+                if [ -w /sys/fs/cgroup/memory.reclaim ]; then
+                    echo "$reclaim_bytes" > /sys/fs/cgroup/memory.reclaim || true
+                fi
+                shift 2
+            else
+                echo "Invalid argument for --reclaim-mb" >&2
+                exit 1
+            fi
+            ;;
+        --compact)
+            if [ -w /proc/sys/vm/compact_memory ]; then
+                echo 1 > /proc/sys/vm/compact_memory || true
+            fi
+            shift
+            ;;
+        --ksm)
+            if [ -w /sys/kernel/mm/ksm/run ]; then
+                echo 1 > /sys/kernel/mm/ksm/run || true
+            fi
+            shift
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            exit 1
+            ;;
+    esac
+done
+
+exit 0

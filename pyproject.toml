@@ -1,0 +1,51 @@
+[project]
+name = "memreduct-linux"
+version = "1.0.0"
+description = "Memory monitor, cache cleaner, and working-set reclaimer for Linux"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "gohako", email = "fgohako@gmail.com" },
+]
+keywords = ["linux", "memory", "ram", "cleaner", "cache", "pyqt6", "wayland", "cgroups"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Monitoring",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "PyQt6>=6.5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/fgohako/memreduct-linux"
+Repository = "https://github.com/fgohako/memreduct-linux"
+Issues = "https://github.com/fgohako/memreduct-linux/issues"
+
+[project.scripts]
+memreduct = "memreduct.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["memreduct*"]
+
+[tool.setuptools.package-data]
+memreduct = ["assets/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
